@@ -13,6 +13,7 @@
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.85.0",
+    "mongoose": "^9.13.2",
     "next": "16.4.6",
     "ogl": "^1.0.11",
     "posthog-js": "^1.456.6",
