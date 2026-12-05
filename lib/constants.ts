@@ -1,10 +1,10 @@
 export type EventItem = {
     title: string;
     image: string;
-    slug: String;
+    slug: string;
     location: string;
-    date: String;
-    time: String;
+    date: string;
+    time: string;
 }
 
 export const events: EventItem[] = [
