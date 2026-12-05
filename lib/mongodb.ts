@@ -1,4 +1,8 @@
+
+import dns from "node:dns";
 import mongoose, { type Mongoose } from "mongoose";
+
+dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 type MongooseCache = {
   conn: Mongoose | null;
@@ -6,11 +10,13 @@ type MongooseCache = {
 };
 
 declare global {
-  // Keep the connection across module reloads during development.
   var mongooseCache: MongooseCache | undefined;
 }
 
-const cached = (globalThis.mongooseCache ??= { conn: null, promise: null });
+const cached = (globalThis.mongooseCache ??= {
+  conn: null,
+  promise: null,
+});
 
 export async function connectToDatabase(): Promise<Mongoose> {
   if (cached.conn) {
@@ -18,18 +24,21 @@ export async function connectToDatabase(): Promise<Mongoose> {
   }
 
   const uri = process.env.MONGODB_URI;
+
   if (!uri) {
     throw new Error("MONGODB_URI is not set. Add it to the server environment.");
   }
 
   if (!cached.promise) {
-    // Reuse an in-flight connection attempt so concurrent calls don't open duplicates.
-    cached.promise = mongoose.connect(uri).catch((error: unknown) => {
-      cached.promise = null;
-      throw error;
-    });
+    cached.promise = mongoose
+      .connect(uri, { dbName: "test" })
+      .catch((error: unknown) => {
+        cached.promise = null;
+        throw error;
+      });
   }
 
   cached.conn = await cached.promise;
+
   return cached.conn;
 }
